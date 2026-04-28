@@ -19,4 +19,4 @@ if (mysqli_query($conn, $sql)) {
     mysqli_query($conn, "INSERT INTO user_roadmaps (user_id, roadmap_id, progress) VALUES ($user_id, $roadmap_id, 0)");
 }
 header('Location: ../roadmap.php');
-?>
+?> 

@@ -1,0 +1,277 @@
+-- ============================================
+-- 1. إنشاء قاعدة البيانات
+-- ============================================
+CREATE DATABASE IF NOT EXISTS focus_os_db;
+USE focus_os_db;
+
+-- ============================================
+-- 2. جدول المستخدمين (users)
+-- ============================================
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    fullname VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    avatar VARCHAR(255) DEFAULT 'default.png',
+    discipline_level ENUM('Beginner', 'Medium', 'Hardcore') DEFAULT 'Medium',
+    focus_domain ENUM('Study', 'Programming', 'Productivity', 'Self Discipline') DEFAULT 'Study',
+    total_xp INT DEFAULT 0,
+    streak INT DEFAULT 0,
+    consistency DECIMAL(5,2) DEFAULT 0,
+    compliance INT DEFAULT 0,
+    daily_goal_minutes INT DEFAULT 60,
+    last_streak_date DATE DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================
+-- 3. جدول المواد الدراسية (study_subjects)
+-- ============================================
+CREATE TABLE study_subjects (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    name VARCHAR(100) NOT NULL,
+    progress INT DEFAULT 0,
+    modules_count INT DEFAULT 0,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- 4. جدول المهام (tasks)
+-- ============================================
+CREATE TABLE tasks (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    subject_id INT DEFAULT NULL,
+    title VARCHAR(255) NOT NULL,
+    priority ENUM('High', 'Medium', 'Low') DEFAULT 'Medium',
+    duration_minutes INT DEFAULT 0,
+    completed BOOLEAN DEFAULT 0,
+    due_date DATE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (subject_id) REFERENCES study_subjects(id) ON DELETE SET NULL
+);
+
+-- ============================================
+-- 5. جدول الملاحظات (notes)
+-- ============================================
+CREATE TABLE notes (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    subject_id INT,
+    title VARCHAR(255),
+    content TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (subject_id) REFERENCES study_subjects(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- 6. جدول جلسات التركيز (focus_sessions)
+-- ============================================
+CREATE TABLE focus_sessions (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    duration_minutes INT DEFAULT 0,
+    session_date DATE DEFAULT CURDATE(),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- 7. جدول الغرف (rooms)
+-- ============================================
+CREATE TABLE rooms (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    type ENUM('Study', 'Silent', 'Discussion', 'Deep Work') DEFAULT 'Study',
+    current_users INT DEFAULT 0,
+    max_users INT DEFAULT 50,
+    duration_hours INT DEFAULT 1
+);
+
+-- ============================================
+-- 8. جدول أسئلة Q&A (qa_questions)
+-- ============================================
+CREATE TABLE qa_questions (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL,
+    tags VARCHAR(255),
+    views INT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- 9. جدول إجابات Q&A (qa_answers)
+-- ============================================
+CREATE TABLE qa_answers (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    question_id INT,
+    user_id INT,
+    content TEXT NOT NULL,
+    votes INT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (question_id) REFERENCES qa_questions(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- 10. جدول المسارات التعليمية (roadmaps)
+-- ============================================
+CREATE TABLE roadmaps (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    weeks INT DEFAULT 0,
+    modules_count INT DEFAULT 0,
+    rating DECIMAL(2,1) DEFAULT 0,
+    students_count INT DEFAULT 0
+);
+
+-- ============================================
+-- 11. جدول تقدم المستخدم في المسارات (user_roadmaps)
+-- ============================================
+CREATE TABLE user_roadmaps (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    roadmap_id INT,
+    progress INT DEFAULT 0,
+    started_at DATE DEFAULT CURDATE(),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (roadmap_id) REFERENCES roadmaps(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- 12. جدول الإشعارات (notifications)
+-- ============================================
+CREATE TABLE notifications (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    title VARCHAR(255),
+    message TEXT,
+    is_read BOOLEAN DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- 13. جدول الأصدقاء (friends)
+-- ============================================
+CREATE TABLE friends (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    friend_id INT,
+    status ENUM('pending', 'accepted', 'blocked') DEFAULT 'pending',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (friend_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============================================
+-- ============================================
+-- 🟢🟢🟢 البيانات التجريبية (Sample Data) 🟢🟢🟢
+-- ============================================
+-- ============================================
+
+-- ============================================
+-- 14. إدخال مستخدم تجريبي
+--    (الباسورد: password123)
+-- ============================================
+INSERT INTO users (fullname, email, password, discipline_level, focus_domain, total_xp, streak, consistency, compliance) VALUES
+('Thinker', 'thinker@focusos.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Medium', 'Study', 2840, 7, 94, 87),
+('Mohamed Aboganba', 'mohamed@focusos.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Beginner', 'Programming', 125, 5, 0, 0);
+
+-- ============================================
+-- 15. إدخال مواد تجريبية
+-- ============================================
+INSERT INTO study_subjects (user_id, name, modules_count, progress) VALUES
+(1, 'Advanced TypeScript', 24, 68),
+(1, 'System Design', 18, 45),
+(1, 'UI/UX Principles', 12, 82),
+(2, 'Computer Science', 12, 0);
+
+-- ============================================
+-- 16. إدخال مهام تجريبية
+-- ============================================
+INSERT INTO tasks (user_id, subject_id, title, priority, duration_minutes, due_date) VALUES
+(1, 1, 'Complete TypeScript generics module', 'High', 120, CURDATE()),
+(1, 2, 'Review load-balancing concepts', 'Medium', 90, CURDATE()),
+(1, 3, 'Design mockup for dashboard', 'Low', 60, CURDATE()),
+(1, 1, 'Practice TypeScript with React', 'High', 180, DATE_ADD(CURDATE(), INTERVAL 1 DAY)),
+(2, 4, 'Learn JavaScript basics', 'High', 120, CURDATE());
+
+-- ============================================
+-- 17. إدخال ملاحظات تجريبية
+-- ============================================
+INSERT INTO notes (user_id, subject_id, title, content) VALUES
+(1, 1, 'React Performance Optimization', 'Key takeaways: useMemo, useCallback, React.memo for optimizing re-renders...'),
+(1, 2, 'Database Indexing Strategies', 'B-tree vs Hash indexing, when to use each...'),
+(1, 3, 'Color Theory Fundamentals', 'Primary colors, complementary colors, color psychology...');
+
+-- ============================================
+-- 18. إدخال جلسات تركيز تجريبية
+-- ============================================
+INSERT INTO focus_sessions (user_id, duration_minutes, session_date) VALUES
+(1, 145, CURDATE()),
+(1, 120, DATE_SUB(CURDATE(), INTERVAL 1 DAY)),
+(1, 90, DATE_SUB(CURDATE(), INTERVAL 2 DAY)),
+(2, 60, CURDATE());
+
+-- ============================================
+-- 19. إدخال غرف تجريبية
+-- ============================================
+INSERT INTO rooms (name, type, current_users, max_users, duration_hours) VALUES
+('Morning Deep Work Sprint', 'Deep Work', 24, 50, 3),
+('CS Fundamentals Study Group', 'Study', 12, 30, 2),
+('Silent Reading Room', 'Silent', 8, 20, 1),
+('TypeScript Mastery Workshop', 'Discussion', 18, 25, 4),
+('LeetCode Grind Session', 'Deep Work', 31, 100, 2),
+('System Design Q&A', 'Discussion', 15, 40, 2);
+
+-- ============================================
+-- 20. إدخال مسارات تعليمية تجريبية
+-- ============================================
+INSERT INTO roadmaps (title, description, weeks, modules_count, rating, students_count) VALUES
+('Frontend Development Mastery', 'Complete path from React basics to advanced system design', 12, 24, 4.8, 3247),
+('TypeScript Deep Dive', 'Master TypeScript from fundamentals to advanced patterns', 8, 16, 4.9, 2156),
+('System Design Fundamentals', 'Learn to build scalable systems from scratch', 10, 20, 4.7, 1843),
+('Python for Data Science', 'Complete Python and data science roadmap', 10, 24, 4.8, 2891),
+('Cybersecurity Basics', 'Learn security fundamentals and best practices', 6, 12, 4.6, 1452),
+('Mobile Development with Flutter', 'Build cross-platform apps with Flutter', 8, 18, 4.7, 1678);
+
+-- ============================================
+-- 21. إدخال أسئلة تجريبية
+-- ============================================
+INSERT INTO qa_questions (user_id, title, content, tags, views) VALUES
+(1, 'How to implement efficient state management in large React applications?', 'I am building a large scale React app and struggling with state management. Should I use Redux, Zustand, or Context API? What are the pros and cons of each?', 'React,State Management,Architecture', 2847),
+(1, 'Understanding TypeScript generics with practical examples', 'Can someone explain TypeScript generics with real-world examples? I understand the basics but struggling with advanced patterns like conditional types and mapped types.', 'TypeScript,Generics,Advanced', 1532),
+(1, 'Best practices for database indexing in high-traffic applications', 'What are the best practices for database indexing in high-traffic applications? When should I use composite indexes? How do I know which columns to index?', 'Database,Performance,Optimization', 4219);
+
+-- ============================================
+-- 22. إدخال إجابات تجريبية
+-- ============================================
+INSERT INTO qa_answers (question_id, user_id, content, votes) VALUES
+(1, 1, 'For large scale React apps, I recommend Zustand. It has a simpler API than Redux, less boilerplate, and great TypeScript support. Context API is good for medium apps but can cause performance issues with frequent updates.', 42),
+(2, 1, 'Think of generics as "type variables". They allow you to create components that work with any type while still maintaining type safety. For example: function identity<T>(arg: T): T { return arg; }', 28);
+
+-- ============================================
+-- 23. تحديث تقدم المستخدم في المسارات
+-- ============================================
+INSERT INTO user_roadmaps (user_id, roadmap_id, progress, started_at) VALUES
+(1, 1, 68, DATE_SUB(CURDATE(), INTERVAL 20 DAY)),
+(1, 2, 45, DATE_SUB(CURDATE(), INTERVAL 10 DAY)),
+(2, 1, 0, CURDATE());
+
+-- ============================================
+-- 24. تحديث إجمالي XP والمستويات
+-- ============================================
+UPDATE users SET total_xp = (
+    SELECT COALESCE(SUM(duration_minutes), 0) FROM focus_sessions WHERE user_id = users.id
+);
+
+-- ============================================
+-- 25. تحديث الـ Consistency بناءً على Streak
+-- ============================================
+UPDATE users SET consistency = LEAST((streak / 30.0) * 100, 100);
