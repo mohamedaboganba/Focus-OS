@@ -41,14 +41,14 @@ $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM users WHERE id=$us
         <main class="main-content focus-main">
             <div class="timer-container">
                 <div class="mode-buttons"><button class="mode active" data-mode="focus">Focus</button><button class="mode" data-mode="break">Break</button></div>
-                <div class="timer-display" id="timer">25:00</div>
+                <div class="timer-display" id="timer">55:00</div>
                 <button class="btn-primary" id="startTimer">Start</button>
             </div>
         </main>
     </div>
     
     <script>
-    let time = 25 * 60;
+    let time = 55 * 60;
     let timerInterval = null;
     let isRunning = false;
     let isFocus = true;
@@ -56,10 +56,10 @@ $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM users WHERE id=$us
     const startBtn = document.getElementById('startTimer');
     const modeBtns = document.querySelectorAll('.mode');
     function updateDisplay() { const minutes = Math.floor(time / 60); const seconds = time % 60; timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`; }
-    function startTimer() { if (timerInterval) clearInterval(timerInterval); isRunning = true; timerInterval = setInterval(() => { if (time > 0) { time--; updateDisplay(); } else { clearInterval(timerInterval); isRunning = false; alert(isFocus ? 'Focus session complete! Time for a break.' : 'Break over! Back to focus.'); if (isFocus) { fetch('api/start_session.php', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'duration=25' }); } switchMode(); } }, 1000); }
-    function switchMode() { isFocus = !isFocus; time = isFocus ? 25 * 60 : 5 * 60; updateDisplay(); modeBtns.forEach(btn => { btn.classList.toggle('active', (isFocus && btn.dataset.mode === 'focus') || (!isFocus && btn.dataset.mode === 'break')); }); if (isRunning) startTimer(); }
+    function startTimer() { if (timerInterval) clearInterval(timerInterval); isRunning = true; timerInterval = setInterval(() => { if (time > 0) { time--; updateDisplay(); } else { clearInterval(timerInterval); isRunning = false; alert(isFocus ? 'Focus session complete! Time for a break.' : 'Break over! Back to focus.'); if (isFocus) { fetch('api/start_session.php', { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'duration=55' }); } switchMode(); } }, 1000); }
+    function switchMode() { isFocus = !isFocus; time = isFocus ? 55 * 60 : 10 * 60; updateDisplay(); modeBtns.forEach(btn => { btn.classList.toggle('active', (isFocus && btn.dataset.mode === 'focus') || (!isFocus && btn.dataset.mode === 'break')); }); if (isRunning) startTimer(); }
     startBtn.addEventListener('click', () => { if (isRunning) { clearInterval(timerInterval); isRunning = false; startBtn.textContent = 'Start'; } else { startTimer(); startBtn.textContent = 'Pause'; } });
-    modeBtns.forEach(btn => { btn.addEventListener('click', () => { if (isRunning) { clearInterval(timerInterval); isRunning = false; startBtn.textContent = 'Start'; } isFocus = btn.dataset.mode === 'focus'; time = isFocus ? 25 * 60 : 5 * 60; updateDisplay(); modeBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active'); }); });
+    modeBtns.forEach(btn => { btn.addEventListener('click', () => { if (isRunning) { clearInterval(timerInterval); isRunning = false; startBtn.textContent = 'Start'; } isFocus = btn.dataset.mode === 'focus'; time = isFocus ? 55 * 60 : 10 * 60; updateDisplay(); modeBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active'); }); });
     updateDisplay();
     </script>
 </body>
